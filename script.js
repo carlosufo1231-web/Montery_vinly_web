@@ -22,6 +22,15 @@ const fallbackCds = [
 // Variável global para guardar todos os CDs obtidos da base de dados
 let allCds = [];
 
+function normalizeCategory(category) {
+    return String(category || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase()
+        .replace(/[_\s]+/g, '-');
+}
+
 // --- ELEMENTOS DO DOM ---
 const productGrid = document.getElementById('productGrid');
 const filterButtons = document.querySelectorAll('.filter');
@@ -119,7 +128,10 @@ filterButtons.forEach(button => {
         if (filterValue === 'todos') {
             renderCds(allCds);
         } else {
-            const filtered = allCds.filter(cd => cd.category === filterValue);
+            const normalizedFilter = normalizeCategory(filterValue);
+            const filtered = allCds.filter(cd =>
+                normalizeCategory(cd.category) === normalizedFilter
+            );
             renderCds(filtered);
         }
     });
